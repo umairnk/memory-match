@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "memory-match",
+    "name": "Memory Match",
     "slug": "memory-match",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -18,7 +18,17 @@
       }
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "name": "Memory Match",
+      "shortName": "Memory",
+      "themeColor": "#FFF7E6",
+      "backgroundColor": "#FFF7E6",
+      "display": "standalone",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "experiments": {
+      "baseUrl": "/memory-match"
     }
   }
 }
