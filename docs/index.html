@@ -1,25 +1,1153 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <title>Memory Match</title>
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Memory Match" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="theme-color" content="#FFF7E6" />
-    <link rel="apple-touch-icon" href="/memory-match/apple-touch-icon.png" />
-    <style>
-      html, body, #root { height: 100%; margin: 0; background: #FFF7E6; }
-      body { overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-      #root { display: flex; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box; }
-    </style>
-  <meta name="theme-color" content="#FFF7E6">
-<link rel="icon" href="/memory-match/favicon.ico"/></head>
-  <body>
-    <noscript>Please turn on JavaScript to play Memory Match.</noscript>
-    <div id="root"></div>
-  <script src="/memory-match/_expo/static/js/web/index-5cb3a756d9f8cb646f534423aa0e4f75.js" defer></script>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Memory Match — Hiba &amp; Marwa</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Memory Match">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f0c29">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.ico">
+<style>
+  :root {
+    --bg: #0f0c29;
+    --bg2: #302b63;
+    --bg3: #24243e;
+    --card-back: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --accent: #f093fb;
+    --accent2: #f5576c;
+    --success: #43e97b;
+    --warning: #fa709a;
+    --text: #f8f9fa;
+    --muted: #a0aec0;
+    --player1: #4facfe;
+    --player2: #f093fb;
+    --player3: #43e97b;
+    --player4: #fa709a;
+    --computer: #ffd700;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, var(--bg), var(--bg2), var(--bg3));
+    min-height: 100vh;
+    color: var(--text);
+    overflow-x: hidden;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  header {
+    text-align: center;
+    padding: 20px 0 10px;
+  }
+  header h1 {
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    background: linear-gradient(90deg, #f093fb, #f5576c, #4facfe);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 4px;
+  }
+  header p { color: var(--muted); font-size: 0.95rem; }
+
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .setup-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 28px;
+    margin: 20px auto;
+    max-width: 520px;
+    backdrop-filter: blur(12px);
+  }
+  .setup-card h2 { margin-bottom: 18px; font-size: 1.3rem; text-align: center; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .option-btn {
+    flex: 1;
+    min-width: 70px;
+    padding: 12px 10px;
+    border: 2px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.05);
+    color: var(--text);
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+  }
+  .option-btn:hover { border-color: var(--accent); background: rgba(240,147,251,0.15); }
+  .option-btn.selected {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, rgba(240,147,251,0.3), rgba(245,87,108,0.3));
+    box-shadow: 0 0 20px rgba(240,147,251,0.3);
+  }
+  .player-names { display: flex; flex-direction: column; gap: 10px; }
+  .player-names input {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 2px solid rgba(255,255,255,0.15);
+    background: rgba(0,0,0,0.25);
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+  }
+  .player-names input:focus { border-color: var(--accent); }
+  .player-names input::placeholder { color: var(--muted); }
+  .name-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .name-chips:empty { display: none; }
+  .name-chip {
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 2px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.08);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .name-chip:hover { border-color: var(--accent); }
+  .start-btn {
+    width: 100%;
+    padding: 16px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    color: white;
+    font-size: 1.15rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 8px 25px rgba(245,87,108,0.4);
+  }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(245,87,108,0.5); }
+  .start-btn:active { transform: translateY(0); }
+
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 8px;
+  }
+  .theme-btn {
+    padding: 10px 6px;
+    border: 2px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.04);
+    color: var(--text);
+    border-radius: 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    font-size: 0.8rem;
+  }
+  .theme-btn:hover { border-color: var(--accent); }
+  .theme-btn.selected {
+    border-color: var(--accent);
+    background: rgba(240,147,251,0.2);
+  }
+  .theme-btn .emoji { font-size: 1.6rem; display: block; margin-bottom: 4px; }
+
+  .hud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 16px;
+    align-items: stretch;
+  }
+  .player-card {
+    background: rgba(255,255,255,0.07);
+    border: 2px solid transparent;
+    border-radius: 14px;
+    padding: 12px 18px;
+    min-width: 130px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+  .player-card.active {
+    border-color: currentColor;
+    box-shadow: 0 0 20px currentColor;
+    transform: scale(1.05);
+  }
+  .player-card .name { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+  .player-card .score { font-size: 1.6rem; font-weight: 800; }
+  .player-card .pairs { font-size: 0.8rem; color: var(--muted); }
+  .player-card.p1 { color: var(--player1); }
+  .player-card.p2 { color: var(--player2); }
+  .player-card.p3 { color: var(--player3); }
+  .player-card.p4 { color: var(--player4); }
+  .player-card.comp { color: var(--computer); }
+
+  .info-bar {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .info-bar span { background: rgba(255,255,255,0.06); padding: 6px 12px; border-radius: 20px; }
+
+  .board-wrapper {
+    display: flex;
+    justify-content: center;
+    margin: 16px 0 24px;
+    width: 100%;
+    padding: 0 12px;
+  }
+  .board {
+    display: grid;
+    gap: 12px;
+    perspective: 1000px;
+    width: min(100%, 480px);
+  }
+  .board.size-16 {
+    grid-template-columns: repeat(4, 1fr);
+    width: min(100%, 480px);
+  }
+  .board.size-32 {
+    grid-template-columns: repeat(8, 1fr);
+    width: min(100%, 820px);
+    gap: 10px;
+  }
+  .board.size-64 {
+    grid-template-columns: repeat(8, 1fr);
+    width: min(100%, 820px);
+    gap: 8px;
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    min-height: 56px;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.45s cubic-bezier(0.4, 0.2, 0.2, 1);
+  }
+  .card.flipped,
+  .card.matched {
+    transform: rotateY(180deg);
+    pointer-events: none;
+  }
+  .card.matched {
+    animation: matchPulse 0.5s ease;
+  }
+  @keyframes matchPulse {
+    0%   { transform: rotateY(180deg) scale(1); }
+    50%  { transform: rotateY(180deg) scale(1.08); }
+    100% { transform: rotateY(180deg) scale(1); }
+  }
+  .card-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    font-size: clamp(1.5rem, 4.5vw, 2.4rem);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.35);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .card-back {
+    background: var(--card-back);
+    border: 2px solid rgba(255,255,255,0.25);
+  }
+  .card-back::after {
+    content: '✦';
+    font-size: 1.5em;
+    opacity: 0.75;
+    color: white;
+  }
+  .card-front {
+    background: linear-gradient(145deg, #1a1a2e, #16213e);
+    border: 2px solid rgba(255,255,255,0.18);
+    transform: rotateY(180deg);
+  }
+  .card.matched .card-front {
+    background: linear-gradient(145deg, #0f3d2e, #1a5c40);
+    border-color: var(--success);
+    box-shadow: 0 0 18px rgba(67,233,123,0.45);
+  }
+  .card.mismatch {
+    animation: shake 0.4s ease;
+  }
+  @keyframes shake {
+    0%,100% { transform: rotateY(180deg) translateX(0); }
+    25%     { transform: rotateY(180deg) translateX(-6px); }
+    75%     { transform: rotateY(180deg) translateX(6px); }
+  }
+
+  .game-controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .ctrl-btn {
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 2px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08);
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .ctrl-btn:hover { background: rgba(255,255,255,0.15); border-color: var(--accent); }
+
+  .message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    background: rgba(15,12,41,0.95);
+    border: 2px solid var(--accent);
+    border-radius: 20px;
+    padding: 28px 36px;
+    text-align: center;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s;
+    width: min(90vw, 380px);
+  }
+  .message.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    pointer-events: auto;
+  }
+  .message h2 { font-size: 1.8rem; margin-bottom: 8px; }
+  .message p { color: var(--muted); margin-bottom: 16px; white-space: pre-line; }
+  .message .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  .stats-panel {
+    background: rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 20px;
+    margin-top: 20px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .stats-panel h3 { text-align: center; margin-bottom: 14px; }
+  .stats-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  .stats-table th, .stats-table td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .stats-table th { color: var(--muted); font-weight: 600; }
+  .stats-empty { text-align: center; color: var(--muted); padding: 20px; }
+
+  .confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -20px;
+    z-index: 200;
+    pointer-events: none;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  .turn-banner {
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    min-height: 1.4em;
+  }
+
+  @media (max-width: 860px) {
+    .board.size-32,
+    .board.size-64 {
+      grid-template-columns: repeat(4, 1fr);
+      width: min(100%, 420px);
+      gap: 10px;
+    }
+  }
+  @media (max-width: 520px) {
+    .board.size-16 {
+      width: min(100%, 360px);
+      gap: 10px;
+    }
+    .board.size-32,
+    .board.size-64 {
+      width: min(100%, 360px);
+      gap: 8px;
+    }
+    .card {
+      min-height: 48px;
+    }
+    .card-face {
+      border-radius: 10px;
+      font-size: clamp(1.3rem, 7vw, 1.9rem);
+    }
+    .player-card { min-width: 100px; padding: 10px 12px; }
+  }
+  @media (max-width: 380px) {
+    .board.size-16,
+    .board.size-32,
+    .board.size-64 {
+      width: min(100%, 320px);
+      gap: 6px;
+    }
+    .card-face { border-radius: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .screen.active, .confetti { transition: none; animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>✦ Memory Match ✦</h1>
+    <p>For Hiba &amp; Marwa — Match the pairs, steal the turns!</p>
+  </header>
+
+  <div id="setupScreen" class="screen active">
+    <div class="setup-card">
+      <h2>Game Setup</h2>
+
+      <div class="form-group">
+        <label>Board Size</label>
+        <div class="options" id="sizeOptions">
+          <button class="option-btn selected" data-size="16">16 cards<br><small>8 pairs</small></button>
+          <button class="option-btn" data-size="32">32 cards<br><small>16 pairs</small></button>
+          <button class="option-btn" data-size="64">64 cards<br><small>32 pairs</small></button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Number of Players</label>
+        <div class="options" id="playersOptions">
+          <button class="option-btn selected" data-players="1">1 (vs CPU)</button>
+          <button class="option-btn" data-players="2">2</button>
+          <button class="option-btn" data-players="3">3</button>
+          <button class="option-btn" data-players="4">4</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Player Names</label>
+        <div class="player-names" id="playerNames">
+          <input type="text" id="name0" value="Player1" placeholder="Player1" maxlength="16" autocomplete="off">
+          <input type="text" id="name1" value="Player2" placeholder="Player2" maxlength="16" autocomplete="off" style="display:none">
+          <input type="text" id="name2" value="Player3" placeholder="Player3" maxlength="16" autocomplete="off" style="display:none">
+          <input type="text" id="name3" value="Player4" placeholder="Player4" maxlength="16" autocomplete="off" style="display:none">
+        </div>
+        <div class="name-chips" id="nameChips"></div>
+      </div>
+
+      <div class="form-group">
+        <label>Theme / Pattern Family</label>
+        <div class="theme-grid" id="themeOptions"></div>
+      </div>
+
+      <button class="start-btn" id="startBtn">Start Game ▶</button>
+    </div>
+
+    <div class="stats-panel" id="statsPanel">
+      <h3>📊 Lifetime Statistics</h3>
+      <div id="statsContent" class="stats-empty">No games played yet. Start one!</div>
+    </div>
+  </div>
+
+  <div id="gameScreen" class="screen">
+    <div class="hud" id="hud"></div>
+    <div class="turn-banner" id="turnBanner"></div>
+    <div class="info-bar">
+      <span id="movesInfo">Moves: 0</span>
+      <span id="pairsInfo">Pairs left: 0</span>
+      <span id="timeInfo">Time: 0:00</span>
+    </div>
+    <div class="board-wrapper">
+      <div class="board" id="board"></div>
+    </div>
+    <div class="game-controls">
+      <button class="ctrl-btn" id="restartBtn">🔄 Restart</button>
+      <button class="ctrl-btn" id="menuBtn">🏠 Menu</button>
+      <button class="ctrl-btn" id="soundBtn">🔊 Sound On</button>
+    </div>
+  </div>
+</div>
+
+<div class="message" id="messageBox">
+  <h2 id="msgTitle"></h2>
+  <p id="msgText"></p>
+  <div class="btns">
+    <button class="start-btn" style="width:auto;padding:12px 24px" id="msgAgain">Play again</button>
+    <button class="start-btn" style="width:auto;padding:12px 24px;background:linear-gradient(135deg,#4facfe,#667eea)" id="msgOk">Menu</button>
+  </div>
+</div>
+
+<script>
+const THEMES = {
+  animals: {
+    name: 'Animals',
+    emoji: '🦁',
+    items: ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🐤','🦄','🐝','🦋','🐢','🐍','🐙','🦀','🐠','🐡','🐬','🐳','🦈','🐊']
+  },
+  fruits: {
+    name: 'Fruits',
+    emoji: '🍎',
+    items: ['🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🥑','🍆','🌶️','🥦','🥬','🌽','🥕','🧄','🧅','🥔','🍠','🥐','🥯','🍞','🥖']
+  },
+  numbers: {
+    name: 'Numbers',
+    emoji: '🔢',
+    items: ['1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟','0️⃣','#️⃣','*️⃣','💯','🔢','➕','➖','✖️','➗','🟰','♾️','🧮','📐','📏','📊','📈','📉','💹','💲','💱','💰','💎']
+  },
+  space: {
+    name: 'Space',
+    emoji: '🚀',
+    items: ['🌍','🌎','🌏','🌕','🌖','🌗','🌘','🌑','🌒','🌓','🌔','🌙','⭐','🌟','✨','⚡','☄️','💫','🪐','🌞','🌝','🌛','🌜','🌚','🌌','🛸','🚀','🛰️','👽','👾','🤖','🔭']
+  },
+  food: {
+    name: 'Food',
+    emoji: '🍕',
+    items: ['🍕','🍔','🍟','🌭','🍿','🧂','🥓','🥚','🍳','🧇','🥞','🧈','🍞','🥐','🥨','🥯','🥖','🧀','🥗','🥙','🌮','🌯','🥪','🥫','🍱','🍘','🍙','🍚','🍛','🍜','🍝','🍠']
+  },
+  faces: {
+    name: 'Faces',
+    emoji: '😎',
+    items: ['😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','😗','☺️','😚','😙','🥲','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔']
+  },
+  weather: {
+    name: 'Weather',
+    emoji: '🌈',
+    items: ['☀️','🌤️','⛅','🌥️','☁️','🌦️','🌧️','⛈️','🌩️','🌨️','❄️','☃️','⛄','🌬️','💨','💧','💦','☔','☂️','🌊','🌫️','🌪️','🌈','🔥','💥','✨','⭐','🌟','💫','☄️','🌙','🌕']
+  },
+  sports: {
+    name: 'Sports',
+    emoji: '⚽',
+    items: ['⚽','🏀','🏈','⚾','🥎','🎾','🏐','🏉','🥏','🎱','🪀','🏓','🏸','🏒','🏑','🥍','🏏','🪃','🥅','⛳','🪁','🏹','🎣','🤿','🥊','🥋','🎽','🛹','🛼','🛷','⛸️','🥌']
+  }
+};
+
+const DEFAULT_NAMES = ['Player1', 'Player2', 'Player3', 'Player4'];
+const isDefaultName = (n) => /^Player\s?\d+$/i.test((n || '').trim());
+
+let state = {
+  size: 16,
+  numPlayers: 1,
+  names: [...DEFAULT_NAMES],
+  theme: 'animals',
+  cards: [],
+  flipped: [],
+  matched: new Set(),
+  currentPlayer: 0,
+  scores: [0,0,0,0],
+  pairsFound: [0,0,0,0],
+  moves: 0,
+  pairsLeft: 0,
+  locked: false,
+  time: 0,
+  timerInterval: null,
+  soundOn: true,
+  isComputer: false,
+  computerMemory: {},
+  knownCards: {},
+  gameId: 0
+};
+
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!AudioCtx) return false;
+  if (!audioCtx) audioCtx = new AudioCtx();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return true;
+}
+
+function playTone(freq, duration, type = 'sine', vol = 0.15) {
+  if (!state.soundOn) return;
+  try {
+    if (!ensureAudio()) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch (e) { /* sound is optional */ }
+}
+
+function sfxFlip() { playTone(420, 0.08, 'triangle', 0.1); }
+function sfxMatch() {
+  playTone(523, 0.1, 'sine', 0.15);
+  setTimeout(() => playTone(659, 0.12, 'sine', 0.15), 80);
+  setTimeout(() => playTone(784, 0.15, 'sine', 0.12), 160);
+}
+function sfxMismatch() { playTone(180, 0.2, 'sawtooth', 0.08); }
+function sfxWin() {
+  [523,659,784,1047].forEach((f,i) => setTimeout(() => playTone(f, 0.2, 'sine', 0.15), i*120));
+}
+function sfxTurn() { playTone(330, 0.06, 'square', 0.06); }
+function sfxClick() { playTone(600, 0.04, 'triangle', 0.08); }
+
+// Statistics and remembered names are kept only in this browser (localStorage).
+const STATS_KEY = 'memoryMatchStats_v1';
+
+function loadStats() {
+  try {
+    return JSON.parse(localStorage.getItem(STATS_KEY)) || { players: {} };
+  } catch { return { players: {} }; }
+}
+
+function saveStats(stats) {
+  try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch { /* storage may be unavailable */ }
+}
+
+function recordGameResult(winners, scores, names, moves, time) {
+  const stats = loadStats();
+  names.forEach((name, i) => {
+    if (!name || name.trim() === '') return;
+    const key = name.trim();
+    if (!stats.players[key]) {
+      stats.players[key] = { wins: 0, games: 0, totalPoints: 0, totalMoves: 0, bestScore: 0 };
+    }
+    const p = stats.players[key];
+    p.games += 1;
+    p.totalPoints += scores[i] || 0;
+    p.totalMoves += moves;
+    if ((scores[i] || 0) > p.bestScore) p.bestScore = scores[i] || 0;
+    if (winners.includes(i)) p.wins += 1;
+  });
+  saveStats(stats);
+  renderStats();
+}
+
+function renderStats() {
+  const stats = loadStats();
+  const players = Object.entries(stats.players);
+  const el = document.getElementById('statsContent');
+  if (players.length === 0) {
+    el.className = 'stats-empty';
+    el.innerHTML = 'No games played yet. Start one!';
+    renderNameChips();
+    return;
+  }
+  el.className = '';
+  players.sort((a,b) => b[1].wins - a[1].wins || b[1].totalPoints - a[1].totalPoints);
+  let html = `<table class="stats-table"><thead><tr>
+    <th>Player</th><th>Wins</th><th>Games</th><th>Avg Pts</th><th>Best</th>
+  </tr></thead><tbody>`;
+  players.forEach(([name, p]) => {
+    const avg = p.games ? (p.totalPoints / p.games).toFixed(1) : '0';
+    html += `<tr><td>${escapeHtml(name)}</td><td>${p.wins}</td><td>${p.games}</td><td>${avg}</td><td>${p.bestScore}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  el.innerHTML = html;
+  renderNameChips();
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// ---- Quick select of names used before on this device ----
+let lastFocusedInput = null;
+
+function renderNameChips() {
+  const chips = document.getElementById('nameChips');
+  const inUse = [];
+  for (let i = 0; i < state.numPlayers; i++) inUse.push(document.getElementById('name' + i).value.trim().toLowerCase());
+  let earlier = [];
+  try { earlier = (JSON.parse(localStorage.getItem('memory-match.v1')) || {}).names || []; } catch { /* none */ }
+  const names = [...new Set([...Object.keys(loadStats().players), ...earlier])]
+    .filter(n => n !== 'Computer' && !isDefaultName(n) && !inUse.includes(n.toLowerCase()));
+  chips.innerHTML = names.map(n => `<button type="button" class="name-chip" data-name="${escapeHtml(n)}">${escapeHtml(n)}</button>`).join('');
+}
+
+function pickName(name) {
+  let input = lastFocusedInput && lastFocusedInput.style.display !== 'none' ? lastFocusedInput : null;
+  if (!input) {
+    for (let i = 0; i < state.numPlayers; i++) {
+      const el = document.getElementById('name' + i);
+      if (isDefaultName(el.value) || !el.value.trim()) { input = el; break; }
+    }
+  }
+  if (!input) input = document.getElementById('name' + (state.numPlayers - 1));
+  input.value = name;
+  lastFocusedInput = null;
+  sfxClick();
+  renderNameChips();
+}
+
+function initSetup() {
+  document.querySelectorAll('#sizeOptions .option-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#sizeOptions .option-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      state.size = parseInt(btn.dataset.size);
+      sfxClick();
+    });
+  });
+
+  document.querySelectorAll('#playersOptions .option-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#playersOptions .option-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      state.numPlayers = parseInt(btn.dataset.players);
+      updateNameInputs();
+      sfxClick();
+    });
+  });
+
+  const themeEl = document.getElementById('themeOptions');
+  Object.entries(THEMES).forEach(([key, t]) => {
+    const btn = document.createElement('button');
+    btn.className = 'theme-btn' + (key === 'animals' ? ' selected' : '');
+    btn.dataset.theme = key;
+    btn.innerHTML = `<span class="emoji">${t.emoji}</span>${t.name}`;
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      state.theme = key;
+      sfxClick();
+    });
+    themeEl.appendChild(btn);
+  });
+
+  for (let i = 0; i < 4; i++) {
+    const input = document.getElementById('name' + i);
+    input.addEventListener('focus', () => { lastFocusedInput = input; });
+    input.addEventListener('input', renderNameChips);
+  }
+  // Keep the focused box remembered while a chip is tapped.
+  document.getElementById('nameChips').addEventListener('mousedown', e => e.preventDefault());
+  document.getElementById('nameChips').addEventListener('click', e => {
+    const chip = e.target.closest('.name-chip');
+    if (chip) pickName(chip.dataset.name);
+  });
+
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('restartBtn').addEventListener('click', () => { sfxClick(); startGame(); });
+  document.getElementById('menuBtn').addEventListener('click', goToMenu);
+  document.getElementById('soundBtn').addEventListener('click', () => {
+    state.soundOn = !state.soundOn;
+    document.getElementById('soundBtn').textContent = state.soundOn ? '🔊 Sound On' : '🔇 Sound Off';
+    sfxClick();
+  });
+  document.getElementById('msgOk').addEventListener('click', () => {
+    hideMessage();
+    goToMenu();
+  });
+  document.getElementById('msgAgain').addEventListener('click', () => {
+    hideMessage();
+    startGame();
+  });
+
+  updateNameInputs();
+  renderStats();
+}
+
+function goToMenu() {
+  sfxClick();
+  stopTimer();
+  state.gameId++; // stops a computer turn in progress
+  showScreen('setupScreen');
+  renderStats();
+}
+
+function updateNameInputs() {
+  for (let i = 0; i < 4; i++) {
+    const input = document.getElementById('name' + i);
+    input.style.display = i < state.numPlayers ? 'block' : 'none';
+    if (!input.value.trim() || input.value === 'Computer') input.value = DEFAULT_NAMES[i];
+  }
+  renderNameChips();
+}
+
+function startGame() {
+  ensureAudio();
+  for (let i = 0; i < 4; i++) {
+    const val = document.getElementById('name' + i).value.trim();
+    state.names[i] = val || DEFAULT_NAMES[i];
+  }
+  if (state.numPlayers === 1) {
+    state.names[1] = 'Computer';
+    state.isComputer = true;
+  } else {
+    state.isComputer = false;
+  }
+
+  state.gameId++;
+  state.cards = [];
+  state.flipped = [];
+  state.matched = new Set();
+  state.currentPlayer = 0;
+  state.scores = [0,0,0,0];
+  state.pairsFound = [0,0,0,0];
+  state.moves = 0;
+  state.locked = false;
+  state.time = 0;
+  state.computerMemory = {};
+  state.knownCards = {};
+
+  const pairs = state.size / 2;
+  state.pairsLeft = pairs;
+
+  const theme = THEMES[state.theme];
+  const symbols = theme.items.slice(0, pairs);
+  let deck = [...symbols, ...symbols];
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  state.cards = deck;
+
+  hideMessage();
+  buildBoard();
+  renderHUD();
+  updateTurnBanner();
+  updateInfo();
+  startTimer();
+  showScreen('gameScreen');
+
+  if (state.isComputer && state.currentPlayer === 1) {
+    setTimeout(computerTurn, 600);
+  }
+}
+
+function buildBoard() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  board.className = 'board size-' + state.size;
+
+  state.cards.forEach((val, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.index = idx;
+    card.innerHTML = `
+      <div class="card-face card-back"></div>
+      <div class="card-face card-front">${val}</div>
+    `;
+    card.addEventListener('click', () => onCardClick(idx));
+    board.appendChild(card);
+  });
+}
+
+function onCardClick(idx) {
+  if (state.locked) return;
+  if (state.matched.has(idx)) return;
+  if (state.flipped.includes(idx)) return;
+  if (state.isComputer && state.currentPlayer === 1) return;
+
+  flipCard(idx);
+}
+
+function flipCard(idx) {
+  const cardEl = document.querySelector(`.card[data-index="${idx}"]`);
+  if (!cardEl || cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
+
+  cardEl.classList.add('flipped');
+  state.flipped.push(idx);
+  sfxFlip();
+
+  const val = state.cards[idx];
+  state.knownCards[idx] = val;
+  if (!state.computerMemory[val]) state.computerMemory[val] = [];
+  if (!state.computerMemory[val].includes(idx)) state.computerMemory[val].push(idx);
+
+  if (state.flipped.length === 2) {
+    state.moves++;
+    updateInfo();
+    state.locked = true;
+    const [a, b] = state.flipped;
+    const game = state.gameId;
+    if (state.cards[a] === state.cards[b]) {
+      setTimeout(() => { if (game === state.gameId) handleMatch(a, b); }, 400);
+    } else {
+      setTimeout(() => { if (game === state.gameId) handleMismatch(a, b); }, 700);
+    }
+  }
+}
+
+function handleMatch(a, b) {
+  sfxMatch();
+  const cardA = document.querySelector(`.card[data-index="${a}"]`);
+  const cardB = document.querySelector(`.card[data-index="${b}"]`);
+  cardA.classList.add('matched');
+  cardB.classList.add('matched');
+  state.matched.add(a);
+  state.matched.add(b);
+  state.flipped = [];
+
+  const pts = 10;
+  state.scores[state.currentPlayer] += pts;
+  state.pairsFound[state.currentPlayer]++;
+  state.pairsLeft--;
+
+  cardA.style.transform = 'rotateY(180deg) scale(1.1)';
+  cardB.style.transform = 'rotateY(180deg) scale(1.1)';
+  setTimeout(() => {
+    cardA.style.transform = '';
+    cardB.style.transform = '';
+  }, 200);
+
+  renderHUD();
+  updateInfo();
+
+  if (state.pairsLeft === 0) {
+    endGame();
+    return;
+  }
+
+  state.locked = false;
+  updateTurnBanner();
+  if (state.isComputer && state.currentPlayer === 1) {
+    setTimeout(computerTurn, 500);
+  }
+}
+
+function handleMismatch(a, b) {
+  sfxMismatch();
+  const cardA = document.querySelector(`.card[data-index="${a}"]`);
+  const cardB = document.querySelector(`.card[data-index="${b}"]`);
+  cardA.classList.add('mismatch');
+  cardB.classList.add('mismatch');
+  const game = state.gameId;
+
+  setTimeout(() => {
+    if (game !== state.gameId) return;
+    cardA.classList.remove('flipped', 'mismatch');
+    cardB.classList.remove('flipped', 'mismatch');
+    state.flipped = [];
+    nextPlayer();
+    state.locked = false;
+    updateTurnBanner();
+    renderHUD();
+    if (state.isComputer && state.currentPlayer === 1) {
+      setTimeout(computerTurn, 600);
+    }
+  }, 500);
+}
+
+function nextPlayer() {
+  const total = state.isComputer ? 2 : state.numPlayers;
+  state.currentPlayer = (state.currentPlayer + 1) % total;
+  sfxTurn();
+}
+
+function updateTurnBanner() {
+  const name = state.names[state.currentPlayer];
+  const banner = document.getElementById('turnBanner');
+  if (state.isComputer && state.currentPlayer === 1) {
+    banner.textContent = `🤖 Computer is thinking...`;
+    banner.style.color = 'var(--computer)';
+  } else {
+    banner.textContent = `✨ ${name}'s turn — match a pair to go again!`;
+    const colors = ['var(--player1)','var(--player2)','var(--player3)','var(--player4)'];
+    banner.style.color = colors[state.currentPlayer] || 'var(--accent)';
+  }
+}
+
+function renderHUD() {
+  const hud = document.getElementById('hud');
+  const total = state.isComputer ? 2 : state.numPlayers;
+  let html = '';
+  for (let i = 0; i < total; i++) {
+    const isActive = i === state.currentPlayer;
+    const cls = state.isComputer && i === 1 ? 'comp' : 'p' + (i+1);
+    const label = state.isComputer && i === 1 ? '🤖 Computer' : escapeHtml(state.names[i]);
+    const pairs = state.pairsFound[i];
+    html += `<div class="player-card ${cls} ${isActive ? 'active' : ''}">
+      <div class="name">${label}</div>
+      <div class="score">${state.scores[i]}</div>
+      <div class="pairs">${pairs} ${pairs === 1 ? 'pair' : 'pairs'}</div>
+    </div>`;
+  }
+  hud.innerHTML = html;
+}
+
+function updateInfo() {
+  document.getElementById('movesInfo').textContent = `Moves: ${state.moves}`;
+  document.getElementById('pairsInfo').textContent = `Pairs left: ${state.pairsLeft}`;
+}
+
+function formatTime(sec) {
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+}
+
+function startTimer() {
+  stopTimer();
+  document.getElementById('timeInfo').textContent = 'Time: 0:00';
+  state.timerInterval = setInterval(() => {
+    state.time++;
+    document.getElementById('timeInfo').textContent = `Time: ${formatTime(state.time)}`;
+  }, 1000);
+}
+
+function stopTimer() {
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  state.timerInterval = null;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ---- Computer player ----
+// It remembers cards it has seen, but sometimes forgets, so kids can beat it.
+const COMPUTER_RECALL = 0.7;
+
+function computerTurn() {
+  const game = state.gameId;
+  if (!state.isComputer || state.currentPlayer !== 1 || state.pairsLeft === 0) return;
+  state.locked = true;
+
+  const unmatched = state.cards.map((_, i) => i).filter(i => !state.matched.has(i));
+  const remembers = (i) => state.knownCards[i] !== undefined && Math.random() < COMPUTER_RECALL;
+
+  // 1. A pair it already knows?
+  let first = null, second = null;
+  const seen = {};
+  for (const i of unmatched) {
+    if (!remembers(i)) continue;
+    const v = state.cards[i];
+    if (seen[v] !== undefined) { first = seen[v]; second = i; break; }
+    seen[v] = i;
+  }
+
+  // 2. Otherwise flip a card it hasn't seen (or any card).
+  if (first === null) {
+    const unknown = unmatched.filter(i => state.knownCards[i] === undefined);
+    const pool = unknown.length ? unknown : unmatched;
+    first = pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  setTimeout(() => {
+    if (game !== state.gameId) return;
+    flipComputerCard(first);
+
+    if (second === null) {
+      const v = state.cards[first];
+      const partner = unmatched.find(i => i !== first && state.knownCards[i] === v && Math.random() < COMPUTER_RECALL);
+      if (partner !== undefined) {
+        second = partner;
+      } else {
+        const others = unmatched.filter(i => i !== first);
+        const unknown = others.filter(i => state.knownCards[i] === undefined);
+        const pool = unknown.length ? unknown : others;
+        second = pool[Math.floor(Math.random() * pool.length)];
+      }
+    }
+
+    setTimeout(() => {
+      if (game !== state.gameId) return;
+      flipComputerCard(second);
+    }, 700);
+  }, 600);
+}
+
+function flipComputerCard(idx) {
+  // flipCard handles locking and match checks once two cards are up.
+  state.locked = false;
+  flipCard(idx);
+  if (state.flipped.length < 2) state.locked = true;
+}
+
+// ---- End of game ----
+function endGame() {
+  stopTimer();
+  state.locked = true;
+  const total = state.isComputer ? 2 : state.numPlayers;
+  const scores = state.scores.slice(0, total);
+  const names = state.names.slice(0, total);
+  const best = Math.max(...scores);
+  const winners = scores.map((s, i) => (s === best ? i : -1)).filter(i => i >= 0);
+
+  recordGameResult(winners, scores, names, state.moves, state.time);
+  sfxWin();
+  launchConfetti();
+
+  let title;
+  if (winners.length > 1) {
+    title = "🤝 It's a tie!";
+  } else if (state.isComputer && winners[0] === 1) {
+    title = '🤖 Computer wins!';
+  } else {
+    title = `🏆 ${names[winners[0]]} wins!`;
+  }
+  const lines = names
+    .map((n, i) => ({ n, s: scores[i], p: state.pairsFound[i] }))
+    .sort((a, b) => b.s - a.s)
+    .map(r => `${r.n}: ${r.s} points (${r.p} ${r.p === 1 ? 'pair' : 'pairs'})`);
+  lines.push(`Moves: ${state.moves} · Time: ${formatTime(state.time)}`);
+  if (state.isComputer && winners.length === 1 && winners[0] === 1) lines.push('So close! Try again?');
+
+  setTimeout(() => showMessage(title, lines.join('\n')), 500);
+}
+
+function showMessage(title, text) {
+  document.getElementById('msgTitle').textContent = title;
+  document.getElementById('msgText').textContent = text;
+  document.getElementById('messageBox').classList.add('show');
+}
+
+function hideMessage() {
+  document.getElementById('messageBox').classList.remove('show');
+}
+
+function launchConfetti() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#f093fb', '#f5576c', '#4facfe', '#43e97b', '#ffd700', '#fa709a'];
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[i % colors.length];
+    c.style.borderRadius = Math.random() < 0.5 ? '50%' : '2px';
+    c.style.animationDuration = 2 + Math.random() * 2 + 's';
+    c.style.animationDelay = Math.random() * 0.8 + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5000);
+  }
+}
+
+initSetup();
+</script>
 </body>
 </html>
