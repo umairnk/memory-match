@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bobo">
+<meta name="description" content="A talking bear cub for toddlers: talk and Bobo repeats it in a funny voice; tap him to make him giggle.">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#4fb0e8">
+<title>Bobo the talking bear</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:none}
+body{background:radial-gradient(ellipse at 50% 30%,#8fd8ff 0%,#4fb0e8 60%,#2f86c4 100%);font-family:"Trebuchet MS",system-ui,sans-serif;color:#fff;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#stage{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center}
+#floor{position:absolute;left:0;right:0;bottom:0;height:22%;background:#6cc24a;border-top:6px solid #8fdc63}
+#pet{position:relative;width:min(92vw,62vh);height:auto;margin-bottom:6vh;overflow:visible}
+.stars circle{fill:#fff;opacity:.6}
+#status{text-shadow:0 2px 4px rgba(0,0,0,.3);position:fixed;top:calc(env(safe-area-inset-top) + 14px);left:0;right:0;text-align:center;font-size:22px;opacity:.85;pointer-events:none}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(20,12,60,.72);z-index:5}
+#start button{font:700 34px "Trebuchet MS",system-ui,sans-serif;color:#5a3410;background:#ffd84a;border:0;border-radius:999px;padding:26px 54px;box-shadow:0 10px 0 #c9a51e;cursor:pointer}
+#start p{font-size:18px;opacity:.85;max-width:320px;text-align:center;margin-top:28px}
+#start.hide{display:none}
+/* animations */
+#body{transform-origin:200px 420px;transition:transform .15s}
+.bounce #body{animation:bounce .6s ease}
+.wiggle #body{animation:wiggle .7s ease}
+.jump #all{animation:jump .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bounce{0%{transform:scale(1,1)}30%{transform:scale(1.12,.86)}60%{transform:scale(.92,1.1)}100%{transform:scale(1,1)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
+@keyframes jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-90px)}}
+#all{animation:breathe 3.2s ease-in-out infinite;transform-origin:200px 430px}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.985)}}
+.lid{transform-origin:center;transform:scaleY(0);transition:transform .08s}
+.blink .lid{transform:scaleY(1)}
+.happy .eyeopen{opacity:0}.happy .eyehappy{opacity:1}
+.eyehappy{opacity:0}
+.listen #ear{opacity:1}#ear{opacity:0;transition:opacity .3s}
+@media (prefers-reduced-motion:reduce){#all{animation:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="floor"></div>
+ <svg id="pet" viewBox="0 0 400 470" aria-label="Bobo the bear cub">
+  <g id="all">
+   <ellipse cx="200" cy="452" rx="125" ry="14" fill="#000" opacity=".25"/>
+   <g id="feet" data-zone="feet">
+    <ellipse cx="135" cy="428" rx="55" ry="30" fill="#8a5326"/>
+    <ellipse cx="265" cy="428" rx="55" ry="30" fill="#8a5326"/>
+    <ellipse cx="135" cy="434" rx="28" ry="16" fill="#f2c79a"/><ellipse cx="265" cy="434" rx="28" ry="16" fill="#f2c79a"/>
+    <circle cx="110" cy="414" r="7" fill="#f2c79a"/><circle cx="128" cy="408" r="7" fill="#f2c79a"/><circle cx="146" cy="408" r="7" fill="#f2c79a"/><circle cx="162" cy="414" r="7" fill="#f2c79a"/>
+    <circle cx="238" cy="414" r="7" fill="#f2c79a"/><circle cx="254" cy="408" r="7" fill="#f2c79a"/><circle cx="272" cy="408" r="7" fill="#f2c79a"/><circle cx="290" cy="414" r="7" fill="#f2c79a"/>
+   </g>
+   <g id="body">
+    <!-- tummy body -->
+    <ellipse data-zone="belly" cx="200" cy="345" rx="140" ry="95" fill="#a8672f"/>
+    <ellipse data-zone="belly" cx="200" cy="355" rx="88" ry="68" fill="#f2c79a"/>
+    <!-- arms -->
+    <g id="arms">
+     <ellipse cx="78" cy="330" rx="34" ry="55" fill="#8a5326" transform="rotate(30 78 330)"/>
+     <ellipse cx="322" cy="330" rx="34" ry="55" fill="#8a5326" transform="rotate(-30 322 330)"/>
+     <g id="ear"><ellipse cx="330" cy="215" rx="28" ry="38" fill="#8a5326"/><text x="335" y="160" font-size="42" fill="#ffd84a">♪</text></g>
+    </g>
+    <!-- head -->
+    <g data-zone="head">
+     <circle cx="92" cy="72" r="46" fill="#a8672f"/><circle cx="92" cy="72" r="24" fill="#f2a5a0"/>
+     <circle cx="308" cy="72" r="46" fill="#a8672f"/><circle cx="308" cy="72" r="24" fill="#f2a5a0"/>
+     <ellipse cx="200" cy="185" rx="150" ry="132" fill="#b8763a"/>
+     <path d="M185 58 Q195 40 200 58 Q207 38 214 60" stroke="#8a5326" stroke-width="8" fill="none" stroke-linecap="round"/>
+    </g>
+    <!-- eyes -->
+    <g id="eyes" data-zone="eyes">
+     <g class="eyeopen">
+      <circle cx="140" cy="165" r="34" fill="#fff"/><circle cx="260" cy="165" r="34" fill="#fff"/>
+      <circle id="pupL" cx="145" cy="170" r="20" fill="#2a1608"/><circle id="pupR" cx="255" cy="170" r="20" fill="#2a1608"/>
+      <circle cx="152" cy="161" r="7" fill="#fff"/><circle cx="262" cy="161" r="7" fill="#fff"/>
+      <ellipse class="lid" cx="140" cy="165" rx="36" ry="36" fill="#b8763a" style="transform-box:fill-box"/>
+      <ellipse class="lid" cx="260" cy="165" rx="36" ry="36" fill="#b8763a" style="transform-box:fill-box"/>
+     </g>
+     <g class="eyehappy" stroke="#2a1608" stroke-width="10" fill="none" stroke-linecap="round">
+      <path d="M110 172 Q140 140 170 172"/><path d="M230 172 Q260 140 290 172"/>
+     </g>
+    </g>
+    <!-- cheeks -->
+    <circle cx="88" cy="225" r="20" fill="#ff8a8a" opacity=".55"/><circle cx="312" cy="225" r="20" fill="#ff8a8a" opacity=".55"/>
+    <!-- muzzle + mouth -->
+    <g id="mouth" data-zone="mouth">
+     <ellipse cx="200" cy="245" rx="74" ry="58" fill="#f2c79a"/>
+     <ellipse cx="200" cy="212" rx="24" ry="16" fill="#3a1f0c"/>
+     <ellipse cx="193" cy="207" rx="7" ry="4" fill="#fff" opacity=".6"/>
+     <path d="M200 228 L200 240" stroke="#3a1f0c" stroke-width="5" stroke-linecap="round"/>
+     <ellipse id="mouthO" cx="200" cy="255" rx="30" ry="8" fill="#6b1f2a"/>
+     <ellipse id="tongue" cx="200" cy="260" rx="15" ry="3" fill="#ff6f8a"/>
+    </g>
+   </g>
+  </g>
+ </svg>
+</div>
+<div id="status"></div>
+<div id="start"><button id="go">Wake up Bobo!</button><p>Talk to Bobo and he says it back in a funny voice. Tap his tummy, eyes, head or feet.</p></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const pet=$('pet'), stat=$('status'), mouthO=$('mouthO'), tongue=$('tongue');
+let ac=null, mic=null, proc=null, state='idle'; // idle | listening | recording | playing | busy
+let chunks=[], silentFor=0, recLen=0, pre=[];
+const THRESH=0.025, SILENCE=0.7, MAXREC=6, PRE=0.25;
+
+function setMouth(o){o=Math.max(0,Math.min(1,o));mouthO.setAttribute('ry',8+o*30);mouthO.setAttribute('cy',255+o*12);tongue.setAttribute('cy',260+o*30);tongue.setAttribute('ry',3+o*8)}
+function cls(c,ms){pet.classList.remove(c);void pet.getBoundingClientRect();pet.classList.add(c);setTimeout(()=>pet.classList.remove(c),ms)}
+function say(t){stat.textContent=t}
+
+// blinking + eyes follow finger
+setInterval(()=>{if(Math.random()<.5){pet.classList.add('blink');setTimeout(()=>pet.classList.remove('blink'),140)}},2200);
+function look(x,y){const r=pet.getBoundingClientRect(),dx=(x-(r.left+r.width/2))/r.width,dy=(y-(r.top+r.height*.43))/r.height;
+ const ox=Math.max(-14,Math.min(14,dx*40)),oy=Math.max(-12,Math.min(12,dy*40));
+ $('pupL').setAttribute('cx',140+ox*.7);$('pupL').setAttribute('cy',167+oy*.7);$('pupR').setAttribute('cx',260+ox*.7);$('pupR').setAttribute('cy',167+oy*.7)}
+addEventListener('pointermove',e=>look(e.clientX,e.clientY));
+
+// synthesized sounds
+function tone(f1,f2,dur,type='sine',vol=.35,delay=0){if(!ac)return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.05)}
+const sounds={
+ belly(){[0,.16,.32,.48].forEach((d,i)=>{tone(700+i*60,1100+i*60,.13,'triangle',.3,d);setTimeout(()=>setMouth(.6),d*1000);setTimeout(()=>setMouth(.1),d*1000+110)});setTimeout(()=>setMouth(0),700)},
+ head(){tone(300,900,.25,'sine',.4);tone(900,250,.3,'sine',.3,.25)},
+ eyes(){tone(1200,500,.18,'square',.12)},
+ feet(){tone(180,600,.35,'triangle',.4)},
+ mouth(){tone(220,140,.4,'sawtooth',.18);setMouth(1);setTimeout(()=>setMouth(0),450)}
+};
+function react(z){if(state==='playing'||state==='recording')return;state='busy';
+ if(z==='belly'){pet.classList.add('happy');cls('bounce',650);setTimeout(()=>pet.classList.remove('happy'),900)}
+ if(z==='head'){cls('wiggle',750)}
+ if(z==='eyes'){pet.classList.add('blink');setTimeout(()=>pet.classList.remove('blink'),400)}
+ if(z==='feet'){cls('jump',750)}
+ if(z==='mouth'){cls('bounce',650)}
+ sounds[z]&&sounds[z]();
+ setTimeout(()=>{state='listening';chunks=[];},900)}
+pet.addEventListener('pointerdown',e=>{look(e.clientX,e.clientY);const z=e.target.closest('[data-zone]');if(z&&ac)react(z.dataset.zone)});
+
+// voice repeat
+function onAudio(e){const d=e.inputBuffer.getChannelData(0);let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]*d[i];const rms=Math.sqrt(s/(d.length/4)),sec=d.length/ac.sampleRate,copy=new Float32Array(d);
+ if(state==='listening'){pre.push(copy);while(pre.length*sec>PRE)pre.shift();
+  if(rms>THRESH){state='recording';chunks=pre.slice();pre=[];silentFor=0;recLen=0;pet.classList.add('listen');say('👂')}}
+ else if(state==='recording'){chunks.push(copy);recLen+=sec;silentFor=rms<THRESH?silentFor+sec:0;
+  if(silentFor>SILENCE||recLen>MAXREC)playBack()}}
+function playBack(){state='playing';pet.classList.remove('listen');say('');
+ const n=chunks.reduce((a,c)=>a+c.length,0);if(n<ac.sampleRate*.35){state='listening';chunks=[];return}
+ const buf=ac.createBuffer(1,n,ac.sampleRate),ch=buf.getChannelData(0);let o=0;for(const c of chunks){ch.set(c,o);o+=c.length}chunks=[];
+ let peak=0;for(let i=0;i<n;i++)peak=Math.max(peak,Math.abs(ch[i]));const k=peak>0?Math.min(8,.9/peak):1;for(let i=0;i<n;i++)ch[i]*=k;
+ const src=ac.createBufferSource(),an=ac.createAnalyser();an.fftSize=512;src.buffer=buf;src.playbackRate.value=1.55;src.connect(an);an.connect(ac.destination);
+ const arr=new Uint8Array(an.fftSize);let raf;const tick=()=>{an.getByteTimeDomainData(arr);let m=0;for(const v of arr)m=Math.max(m,Math.abs(v-128));setMouth(m/70);raf=requestAnimationFrame(tick)};tick();
+ cls('wiggle',750);src.onended=()=>{cancelAnimationFrame(raf);setMouth(0);setTimeout(()=>{state='listening';pre=[]},350)};src.start()}
+
+$('go').addEventListener('click',async()=>{
+ ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+ $('start').classList.add('hide');pet.classList.add('happy');sounds.head();setTimeout(()=>pet.classList.remove('happy'),800);
+ try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const srcN=ac.createMediaStreamSource(mic);proc=ac.createScriptProcessor(2048,1,1);proc.onaudioprocess=onAudio;
+  const mute=ac.createGain();mute.gain.value=0;srcN.connect(proc);proc.connect(mute).connect(ac.destination);state='listening';say('Say something!');setTimeout(()=>{if(stat.textContent==='Say something!')say('')},3000)}
+ catch(err){state='idle';say('Microphone is off. Tap Bobo to play!');setTimeout(()=>{state='listening'},10)}
+});
+document.addEventListener('visibilitychange',()=>{if(!ac)return;document.hidden?ac.suspend():ac.resume()});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+}
+</script>
+</body>
+</html>
