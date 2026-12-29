@@ -382,6 +382,36 @@
     to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
   }
 
+  .turn-popup {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 150;
+    pointer-events: none;
+    background: rgba(15,12,41,0.55);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .turn-popup.show { opacity: 1; }
+  .turn-popup div {
+    background: rgba(15,12,41,0.95);
+    border: 3px solid currentColor;
+    border-radius: 24px;
+    padding: 22px 34px;
+    text-align: center;
+    font-size: clamp(2rem, 9vw, 3.2rem);
+    font-weight: 800;
+    box-shadow: 0 0 40px currentColor;
+    transform: scale(0.85);
+    transition: transform 0.2s;
+    max-width: 90vw;
+    overflow-wrap: anywhere;
+  }
+  .turn-popup.show div { transform: scale(1); }
+  .turn-popup small { display: block; font-size: 0.45em; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+
   .turn-banner {
     text-align: center;
     font-size: 1.1rem;
@@ -505,6 +535,8 @@
   </div>
 </div>
 
+<div class="turn-popup" id="turnPopup" aria-live="polite"><div><small id="turnPopupNote"></small><span id="turnPopupName"></span></div></div>
+
 <div class="message" id="messageBox">
   <h2 id="msgTitle"></h2>
   <p id="msgText"></p>
@@ -558,6 +590,10 @@ const THEMES = {
   }
 };
 
+// A player who keeps finding pairs keeps the turn, but only up to this many points in a row.
+const MAX_STREAK_POINTS = 30;
+const POPUP_MS = 1100;
+
 const DEFAULT_NAMES = ['Player1', 'Player2', 'Player3', 'Player4'];
 const isDefaultName = (n) => /^Player\s?\d+$/i.test((n || '').trim());
 
@@ -581,7 +617,8 @@ let state = {
   isComputer: false,
   computerMemory: {},
   knownCards: {},
-  gameId: 0
+  gameId: 0,
+  streak: 0
 };
 
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -816,6 +853,7 @@ function startGame() {
   state.flipped = [];
   state.matched = new Set();
   state.currentPlayer = 0;
+  state.streak = 0;
   state.scores = [0,0,0,0];
   state.pairsFound = [0,0,0,0];
   state.moves = 0;
@@ -844,8 +882,9 @@ function startGame() {
   startTimer();
   showScreen('gameScreen');
 
-  if (state.isComputer && state.currentPlayer === 1) {
-    setTimeout(computerTurn, 600);
+  if (state.numPlayers > 1) {
+    state.locked = true;
+    showTurnPopup('First:', startTurn);
   }
 }
 
@@ -915,6 +954,7 @@ function handleMatch(a, b) {
 
   const pts = 10;
   state.scores[state.currentPlayer] += pts;
+  state.streak += pts;
   state.pairsFound[state.currentPlayer]++;
   state.pairsLeft--;
 
@@ -933,10 +973,31 @@ function handleMatch(a, b) {
     return;
   }
 
+  if (state.streak >= MAX_STREAK_POINTS) {
+    // 30 points in a row: well done, but now it's the next player's turn.
+    const game = state.gameId;
+    setTimeout(() => {
+      if (game !== state.gameId) return;
+      nextPlayer();
+      renderHUD();
+      updateTurnBanner();
+      showTurnPopup(`${MAX_STREAK_POINTS} points in a row! 🔥 Next:`, startTurn);
+    }, 500);
+    return;
+  }
+
   state.locked = false;
   updateTurnBanner();
   if (state.isComputer && state.currentPlayer === 1) {
     setTimeout(computerTurn, 500);
+  }
+}
+
+// Unlock the board for whoever's turn it is now (and let the computer play).
+function startTurn() {
+  state.locked = false;
+  if (state.isComputer && state.currentPlayer === 1) {
+    setTimeout(computerTurn, 400);
   }
 }
 
@@ -954,18 +1015,16 @@ function handleMismatch(a, b) {
     cardB.classList.remove('flipped', 'mismatch');
     state.flipped = [];
     nextPlayer();
-    state.locked = false;
     updateTurnBanner();
     renderHUD();
-    if (state.isComputer && state.currentPlayer === 1) {
-      setTimeout(computerTurn, 600);
-    }
+    showTurnPopup('Next:', startTurn);
   }, 500);
 }
 
 function nextPlayer() {
   const total = state.isComputer ? 2 : state.numPlayers;
   state.currentPlayer = (state.currentPlayer + 1) % total;
+  state.streak = 0;
   sfxTurn();
 }
 
@@ -976,7 +1035,7 @@ function updateTurnBanner() {
     banner.textContent = `🤖 Computer is thinking...`;
     banner.style.color = 'var(--computer)';
   } else {
-    banner.textContent = `✨ ${name}'s turn — match a pair to go again!`;
+    banner.textContent = `✨ ${name}'s turn — match a pair to go again (up to ${MAX_STREAK_POINTS} points)!`;
     const colors = ['var(--player1)','var(--player2)','var(--player3)','var(--player4)'];
     banner.style.color = colors[state.currentPlayer] || 'var(--accent)';
   }
@@ -1021,6 +1080,27 @@ function startTimer() {
 function stopTimer() {
   if (state.timerInterval) clearInterval(state.timerInterval);
   state.timerInterval = null;
+}
+
+function playerColor(i) {
+  if (state.isComputer && i === 1) return 'var(--computer)';
+  return ['var(--player1)','var(--player2)','var(--player3)','var(--player4)'][i] || 'var(--accent)';
+}
+
+// Shows the next player's name in the middle of the screen for about a second.
+function showTurnPopup(note, then) {
+  const popup = document.getElementById('turnPopup');
+  const i = state.currentPlayer;
+  const name = state.isComputer && i === 1 ? '🤖 Computer' : state.names[i];
+  document.getElementById('turnPopupNote').textContent = note;
+  document.getElementById('turnPopupName').textContent = name;
+  popup.style.color = playerColor(i);
+  popup.classList.add('show');
+  const game = state.gameId;
+  setTimeout(() => {
+    popup.classList.remove('show');
+    if (game === state.gameId && then) then();
+  }, POPUP_MS);
 }
 
 function showScreen(id) {
